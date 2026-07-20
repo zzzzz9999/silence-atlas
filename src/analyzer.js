@@ -1,0 +1,4 @@
+const pattern = /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\s+([^:]+):\s*(.*)$/;
+export function parse(text){return text.split(/\r?\n/).map(line=>{const m=line.trim().match(pattern);return m?{at:new Date(m[1].replace(" ","T")),sender:m[2].trim(),content:m[3]}:null}).filter(Boolean)}
+export function analyze(messages,threshold=6){const gaps=messages.slice(1).map((message,i)=>({from:messages[i],to:message,hours:Math.max(0,(message.at-messages[i].at)/36e5)}));const silent=gaps.filter(g=>g.hours>=threshold);return{gaps,silent,ratio:gaps.length?Math.round(silent.length/gaps.length*100):0,longest:gaps.length?Math.max(...gaps.map(g=>g.hours)):0,average:gaps.length?gaps.reduce((s,g)=>s+g.hours,0)/gaps.length:0}}
+export function classify(hours){return hours<1/60?"秒回":hours<1?"轻声回应":hours<6?"日常停顿":hours<24?"长段沉默":"失联地带"}
